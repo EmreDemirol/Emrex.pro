@@ -8,6 +8,7 @@ html,
 body {
     width: 100%;
     height: 100%;
+    overflow: hidden;
     background-color: #000000;
     font-family: 'Inter', sans-serif;
     color: #e4e4e7;
@@ -24,6 +25,7 @@ body {
     gap: 10px;
     text-decoration: none;
     user-select: none;
+    -webkit-user-drag: none;
 }
 
 .brand-icon {
@@ -31,6 +33,8 @@ body {
     width: auto;
     display: block;
     mix-blend-mode: lighten;
+    user-select: none;
+    -webkit-user-drag: none;
     transition: filter 0.2s ease;
 }
 
@@ -67,4 +71,82 @@ body {
     filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.45));
     display: inline-block;
     transform: translateY(4px);
+}
+
+/* Ortak İçerik Alanı */
+.subpage-stage {
+    width: 100vw;
+    height: 100vh;
+    background-color: #000000;
+}
+
+/* Ana Sayfa — 3 Bölgeli Parlayan Saray */
+.palace-stage {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #000000;
+    overflow: hidden;
+}
+
+.palace-svg {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    user-select: none;
+}
+
+.palace-svg image {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.palace-base {
+    transition: filter 0.25s ease;
+}
+
+.wing-glow {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.hit-zone {
+    fill: transparent;
+    stroke: none;
+    cursor: pointer;
+    pointer-events: fill;
+}
+
+@media (hover: hover) {
+    .palace-svg.is-dimmed .palace-base,
+    .palace-svg:has(.wing-link:hover) .palace-base {
+        filter: brightness(0.75);
+    }
+
+    .wing-link:hover .wing-glow {
+        opacity: 1;
+        filter: brightness(1.35) saturate(1.25) drop-shadow(0 0 14px rgba(255, 200, 50, 0.55));
+    }
+}
+
+/* ?debug=1 Koordinat Doğrulama Modu */
+.debug-mode .hit-zone {
+    stroke-width: 4;
+    stroke-linejoin: round;
+}
+
+.debug-mode .wing-left .hit-zone {
+    stroke: #ff2e2e;
+}
+
+.debug-mode .wing-center .hit-zone {
+    stroke: #2eff5a;
+}
+
+.debug-mode .wing-right .hit-zone {
+    stroke: #2e8bff;
 }

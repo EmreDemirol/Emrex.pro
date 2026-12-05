@@ -11,83 +11,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Aldrich&family=Cherish&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="shared.css">
     <script src="header.js" defer></script>
-
-    <style>
-        body {
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            background-color: #000000;
-        }
-
-        .palace-stage {
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #000000;
-            overflow: hidden;
-        }
-
-        .palace-svg {
-            width: 100vw;
-            height: 100vh;
-            display: block;
-            user-select: none;
-        }
-
-        .palace-base {
-            transition: filter 0.25s ease;
-        }
-
-        .wing-glow {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease, filter 0.25s ease;
-        }
-
-        .hit-zone {
-            fill: transparent;
-            stroke: none;
-            cursor: pointer;
-            pointer-events: all;
-        }
-
-        @media (hover: hover) {
-            .palace-svg.is-dimmed .palace-base,
-            .palace-svg:has(.wing-link:hover) .palace-base {
-                filter: brightness(0.75);
-            }
-
-            .wing-link:hover .wing-glow {
-                opacity: 1;
-                filter: brightness(1.35) saturate(1.25) drop-shadow(0 0 14px rgba(255, 200, 50, 0.55));
-            }
-        }
-
-        /* ?debug=1 Koordinat Doğrulama Modu */
-        .debug-mode .hit-zone {
-            stroke-width: 4;
-            stroke-linejoin: round;
-        }
-
-        .debug-mode .wing-left .hit-zone {
-            stroke: #ff2e2e;
-        }
-
-        .debug-mode .wing-center .hit-zone {
-            stroke: #2eff5a;
-        }
-
-        .debug-mode .wing-right .hit-zone {
-            stroke: #2e8bff;
-        }
-    </style>
 </head>
 <body>
 
-    <main class="palace-stage">
+    <main id="app-main" class="palace-stage">
         <svg id="palaceSvg" class="palace-svg" viewBox="0 0 1920 1072" preserveAspectRatio="xMidYMid meet" role="img" aria-label="EmreX.pro İnteraktif Saray Menüsü">
             <defs>
                 <!-- Sol Kanat: Üstel Büyüme Modellemeleri -->
@@ -134,92 +61,6 @@
             </a>
         </svg>
     </main>
-
-    <script>
-        (function () {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('debug') === '1') {
-                document.documentElement.classList.add('debug-mode');
-            }
-
-            const palaceSvg = document.getElementById('palaceSvg');
-            const wings = document.querySelectorAll('.wing-link');
-            const supportsHover = window.matchMedia('(hover: hover)').matches;
-
-            let audioCtx = null;
-
-            function unlockAudio() {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) {
-                    return;
-                }
-                if (!audioCtx) {
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume().catch(function (err) {
-                        console.warn('AudioContext resume failed:', err);
-                    });
-                }
-            }
-
-            window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
-            window.addEventListener('keydown', unlockAudio, { once: true, passive: true });
-
-            function playHoverTone(freq) {
-                if (!audioCtx || audioCtx.state !== 'running') {
-                    return;
-                }
-
-                const now = audioCtx.currentTime;
-                const duration = 0.15;
-
-                const masterGain = audioCtx.createGain();
-                masterGain.gain.setValueAtTime(0.0001, now);
-                masterGain.gain.linearRampToValueAtTime(0.045, now + 0.012);
-                masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-                masterGain.connect(audioCtx.destination);
-
-                // Temel sıcak harmonik ton
-                const osc1 = audioCtx.createOscillator();
-                osc1.type = 'sine';
-                osc1.frequency.setValueAtTime(freq, now);
-                osc1.connect(masterGain);
-
-                // İnce metalik/altın üst harmonik
-                const osc2 = audioCtx.createOscillator();
-                const overtoneGain = audioCtx.createGain();
-                osc2.type = 'triangle';
-                osc2.frequency.setValueAtTime(freq * 2.0, now);
-                overtoneGain.gain.setValueAtTime(0.22, now);
-                osc2.connect(overtoneGain);
-                overtoneGain.connect(masterGain);
-
-                osc1.start(now);
-                osc2.start(now);
-                osc1.stop(now + duration + 0.01);
-                osc2.stop(now + duration + 0.01);
-            }
-
-            wings.forEach(function (wing) {
-                wing.addEventListener('mouseenter', function () {
-                    if (supportsHover) {
-                        palaceSvg.classList.add('is-dimmed');
-                        const freq = parseFloat(wing.dataset.freq);
-                        if (!Number.isNaN(freq)) {
-                            playHoverTone(freq);
-                        }
-                    }
-                });
-
-                wing.addEventListener('mouseleave', function () {
-                    if (supportsHover) {
-                        palaceSvg.classList.remove('is-dimmed');
-                    }
-                });
-            });
-        })();
-    </script>
 
 </body>
 </html>
