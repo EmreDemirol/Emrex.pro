@@ -18,34 +18,24 @@
         }
 
         body {
-            display: flex;
             height: 100vh;
             width: 100vw;
             overflow: hidden;
-            background-color: #141416;
+            background-color: #000000;
             font-family: 'Inter', sans-serif;
             color: #e4e4e7;
         }
 
-        /* Sol Menü (Sidebar) */
-        .sidebar {
-            width: 260px;
-            background-color: #18181b;
-            border-right: 1px solid #27272a;
-            display: flex;
-            flex-direction: column;
-            padding: 28px 20px;
-            flex-shrink: 0;
-            user-select: none;
-        }
-
         /* EmreX.pro Logo Alanı */
         .brand-logo {
+            position: fixed;
+            top: 28px;
+            left: 28px;
+            z-index: 100;
             display: flex;
             align-items: baseline;
-            margin-bottom: 40px;
-            padding-left: 8px;
             text-decoration: none;
+            user-select: none;
         }
 
         /* Parlak Gümüş (Aldrich Fontu) */
@@ -74,71 +64,22 @@
             transform: translateY(4px);
         }
 
-        /* Menü Başlığı ve Seçenekler */
-        .menu-label {
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: #71717a;
-            margin-bottom: 12px;
-            padding-left: 10px;
-            font-weight: 600;
-        }
-
-        .nav-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .nav-item {
-            font-family: 'Aldrich', sans-serif;
-            font-size: 16px;
-            color: #d4d4d8;
-            padding: 12px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border: 1px solid transparent;
-        }
-
-        .nav-item:hover {
-            background-color: #27272a;
-            color: #ffffff;
-        }
-
-        .nav-item.active {
-            background: linear-gradient(90deg, rgba(255, 215, 0, 0.12) 0%, rgba(24, 24, 27, 0) 100%);
-            border-left: 3px solid #fbbf24;
-            color: #ffffff;
-        }
-
-        /* Sağ İçerik Alanı */
+        /* İçerik Alanı */
         .content-area {
-            flex: 1;
+            width: 100%;
             height: 100vh;
-            background-color: #0f172a;
+            background-color: #000000;
             position: relative;
         }
     </style>
 </head>
 <body>
 
-    <!-- Sol Menü -->
-    <aside class="sidebar">
-        <a href="/" class="brand-logo">
-            <span class="silver-text">Emre</span><span class="gold-x">X</span><span class="silver-text">.pro</span>
-        </a>
+    <a href="/" class="brand-logo">
+        <span class="silver-text">Emre</span><span class="gold-x">X</span><span class="silver-text">.pro</span>
+    </a>
 
-        <div class="menu-label">Seçenekler</div>
-        <ul class="nav-list"></ul>
-    </aside>
-
-    <!-- Sağ İçerik Alanı -->
+    <!-- İçerik Alanı -->
     <main class="content-area"></main>
 
 </body>
