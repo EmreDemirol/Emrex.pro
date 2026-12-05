@@ -4,83 +4,222 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EmreX.pro</title>
-    
+
     <!-- Google Fonts: Aldrich ve Cherish -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Aldrich&family=Cherish&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <script src="header.js" defer></script>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            height: 100vh;
             width: 100vw;
+            height: 100vh;
             overflow: hidden;
             background-color: #000000;
-            font-family: 'Inter', sans-serif;
-            color: #e4e4e7;
         }
 
-        /* EmreX.pro Logo Alanı */
-        .brand-logo {
-            position: fixed;
-            top: 28px;
-            left: 28px;
-            z-index: 100;
+        .palace-stage {
+            width: 100vw;
+            height: 100vh;
             display: flex;
-            align-items: baseline;
-            text-decoration: none;
+            align-items: center;
+            justify-content: center;
+            background-color: #000000;
+            overflow: hidden;
+        }
+
+        .palace-svg {
+            width: 100vw;
+            height: 100vh;
+            display: block;
             user-select: none;
         }
 
-        /* Parlak Gümüş (Aldrich Fontu) */
-        .silver-text {
-            font-family: 'Aldrich', sans-serif;
-            font-size: 28px;
-            letter-spacing: 0.5px;
-            background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 35%, #94A3B8 52%, #F8FAFC 75%, #CBD5E1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.22));
+        .palace-base {
+            transition: filter 0.25s ease;
         }
 
-        /* Parlak Altın ve Hafif Büyük X Harfi (Cherish / Cherishy Fontu) */
-        .gold-x {
-            font-family: 'Cherish', 'Cherishy', cursive;
-            font-size: 46px;
-            line-height: 0.8;
-            margin: 0 3px;
-            padding: 0 4px;
-            background: linear-gradient(180deg, #FFFBEB 0%, #FDE047 28%, #D97706 52%, #FFD700 75%, #FEF08A 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.45));
-            display: inline-block;
-            transform: translateY(4px);
+        .wing-glow {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, filter 0.25s ease;
         }
 
-        /* İçerik Alanı */
-        .content-area {
-            width: 100%;
-            height: 100vh;
-            background-color: #000000;
-            position: relative;
+        .hit-zone {
+            fill: transparent;
+            stroke: none;
+            cursor: pointer;
+            pointer-events: all;
+        }
+
+        @media (hover: hover) {
+            .palace-svg.is-dimmed .palace-base,
+            .palace-svg:has(.wing-link:hover) .palace-base {
+                filter: brightness(0.75);
+            }
+
+            .wing-link:hover .wing-glow {
+                opacity: 1;
+                filter: brightness(1.35) saturate(1.25) drop-shadow(0 0 14px rgba(255, 200, 50, 0.55));
+            }
+        }
+
+        /* ?debug=1 Koordinat Doğrulama Modu */
+        .debug-mode .hit-zone {
+            stroke-width: 4;
+            stroke-linejoin: round;
+        }
+
+        .debug-mode .wing-left .hit-zone {
+            stroke: #ff2e2e;
+        }
+
+        .debug-mode .wing-center .hit-zone {
+            stroke: #2eff5a;
+        }
+
+        .debug-mode .wing-right .hit-zone {
+            stroke: #2e8bff;
         }
     </style>
 </head>
 <body>
 
-    <a href="/" class="brand-logo">
-        <span class="silver-text">Emre</span><span class="gold-x">X</span><span class="silver-text">.pro</span>
-    </a>
+    <main class="palace-stage">
+        <svg id="palaceSvg" class="palace-svg" viewBox="0 0 1920 1072" preserveAspectRatio="xMidYMid meet" role="img" aria-label="EmreX.pro İnteraktif Saray Menüsü">
+            <defs>
+                <!-- Sol Kanat: Üstel Büyüme Modellemeleri -->
+                <clipPath id="clip-left">
+                    <polygon points="48,476 445,288 468,292 604,234 639,234 639,668 614,668 620,704 639,704 639,876 80,876 80,742 70,742 70,504 48,504" />
+                </clipPath>
 
-    <!-- İçerik Alanı -->
-    <main class="content-area"></main>
+                <!-- Merkez Blok: Algoritmik Finans ve Geniş Merdiven Basamakları -->
+                <clipPath id="clip-center">
+                    <polygon points="960,22 1320,226 1316,234 1281,234 1281,668 1306,668 1300,704 1281,704 1281,876 1687,876 1687,896 1698,896 1698,912 1710,912 1710,936 1722,936 1722,960 1740,960 1740,992 1781,992 1781,1016 1825,1016 1825,1054 95,1054 95,1016 139,1016 139,992 181,992 181,960 201,960 201,936 213,936 213,912 226,912 226,896 236,896 236,876 639,876 639,704 620,704 614,668 639,668 639,234 604,234 600,226" />
+                </clipPath>
+
+                <!-- Sağ Kanat: Yapay Zeka Tabanlı Otomasyon İş Akışları -->
+                <clipPath id="clip-right">
+                    <polygon points="1281,234 1316,234 1452,292 1475,288 1888,476 1888,504 1862,504 1862,742 1852,742 1852,876 1281,876 1281,704 1300,704 1306,668 1281,668" />
+                </clipPath>
+            </defs>
+
+            <!-- Alt Katman: Kesintisiz Tam Saray Görseli -->
+            <image class="palace-base" href="assets/ana-sayfa.webp" x="0" y="0" width="1920" height="1072" />
+
+            <!-- Sol Kanat -->
+            <a href="ustel-buyume.html" class="wing-link wing-left" data-freq="440" aria-label="Üstel Büyüme Modellemeleri">
+                <g class="wing-glow">
+                    <image href="assets/ana-sayfa.webp" x="0" y="0" width="1920" height="1072" clip-path="url(#clip-left)" />
+                </g>
+                <polygon class="hit-zone" points="48,476 445,288 468,292 604,234 639,234 639,668 614,668 620,704 639,704 639,876 80,876 80,742 70,742 70,504 48,504" />
+            </a>
+
+            <!-- Merkez Blok -->
+            <a href="algoritmik-finans.html" class="wing-link wing-center" data-freq="554.37" aria-label="Algoritmik Finans">
+                <g class="wing-glow">
+                    <image href="assets/ana-sayfa.webp" x="0" y="0" width="1920" height="1072" clip-path="url(#clip-center)" />
+                </g>
+                <polygon class="hit-zone" points="960,22 1320,226 1316,234 1281,234 1281,668 1306,668 1300,704 1281,704 1281,876 1687,876 1687,896 1698,896 1698,912 1710,912 1710,936 1722,936 1722,960 1740,960 1740,992 1781,992 1781,1016 1825,1016 1825,1054 95,1054 95,1016 139,1016 139,992 181,992 181,960 201,960 201,936 213,936 213,912 226,912 226,896 236,896 236,876 639,876 639,704 620,704 614,668 639,668 639,234 604,234 600,226" />
+            </a>
+
+            <!-- Sağ Kanat -->
+            <a href="otomasyon.html" class="wing-link wing-right" data-freq="659.25" aria-label="Yapay Zeka Tabanlı Otomasyon İş Akışları">
+                <g class="wing-glow">
+                    <image href="assets/ana-sayfa.webp" x="0" y="0" width="1920" height="1072" clip-path="url(#clip-right)" />
+                </g>
+                <polygon class="hit-zone" points="1281,234 1316,234 1452,292 1475,288 1888,476 1888,504 1862,504 1862,742 1852,742 1852,876 1281,876 1281,704 1300,704 1306,668 1281,668" />
+            </a>
+        </svg>
+    </main>
+
+    <script>
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('debug') === '1') {
+                document.documentElement.classList.add('debug-mode');
+            }
+
+            const palaceSvg = document.getElementById('palaceSvg');
+            const wings = document.querySelectorAll('.wing-link');
+            const supportsHover = window.matchMedia('(hover: hover)').matches;
+
+            let audioCtx = null;
+
+            function unlockAudio() {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) {
+                    return;
+                }
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(function (err) {
+                        console.warn('AudioContext resume failed:', err);
+                    });
+                }
+            }
+
+            window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+            window.addEventListener('keydown', unlockAudio, { once: true, passive: true });
+
+            function playHoverTone(freq) {
+                if (!audioCtx || audioCtx.state !== 'running') {
+                    return;
+                }
+
+                const now = audioCtx.currentTime;
+                const duration = 0.15;
+
+                const masterGain = audioCtx.createGain();
+                masterGain.gain.setValueAtTime(0.0001, now);
+                masterGain.gain.linearRampToValueAtTime(0.045, now + 0.012);
+                masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                masterGain.connect(audioCtx.destination);
+
+                // Temel sıcak harmonik ton
+                const osc1 = audioCtx.createOscillator();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(freq, now);
+                osc1.connect(masterGain);
+
+                // İnce metalik/altın üst harmonik
+                const osc2 = audioCtx.createOscillator();
+                const overtoneGain = audioCtx.createGain();
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(freq * 2.0, now);
+                overtoneGain.gain.setValueAtTime(0.22, now);
+                osc2.connect(overtoneGain);
+                overtoneGain.connect(masterGain);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + duration + 0.01);
+                osc2.stop(now + duration + 0.01);
+            }
+
+            wings.forEach(function (wing) {
+                wing.addEventListener('mouseenter', function () {
+                    if (supportsHover) {
+                        palaceSvg.classList.add('is-dimmed');
+                        const freq = parseFloat(wing.dataset.freq);
+                        if (!Number.isNaN(freq)) {
+                            playHoverTone(freq);
+                        }
+                    }
+                });
+
+                wing.addEventListener('mouseleave', function () {
+                    if (supportsHover) {
+                        palaceSvg.classList.remove('is-dimmed');
+                    }
+                });
+            });
+        })();
+    </script>
 
 </body>
 </html>
