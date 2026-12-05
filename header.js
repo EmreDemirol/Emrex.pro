@@ -1,7 +1,20 @@
 (function () {
     const supportsHover = window.matchMedia('(hover: hover)').matches;
+    const pageCache = new Map();
     let audioCtx = null;
     let navSeq = 0;
+
+    function normalizePathname(pathname) {
+        return pathname.replace(/\/index\.html$/i, '/');
+    }
+
+    function isSameRoute(urlA, urlB) {
+        return (
+            urlA.origin === urlB.origin &&
+            normalizePathname(urlA.pathname) === normalizePathname(urlB.pathname) &&
+            urlA.search === urlB.search
+        );
+    }
 
     function syncAudioState() {
         document.documentElement.dataset.audioState = audioCtx ? audioCtx.state : 'uninitialized';
@@ -134,14 +147,20 @@
     async function navigateTo(targetHref, options) {
         const shouldPush = options && options.pushState !== false;
         const seq = ++navSeq;
+        const targetUrl = new URL(targetHref, window.location.href);
+        const cacheKey = normalizePathname(targetUrl.pathname);
 
         try {
-            const response = await fetch(targetHref, { credentials: 'same-origin' });
-            if (!response.ok) {
-                throw new Error('HTTP ' + response.status);
+            let html = pageCache.get(cacheKey);
+            if (typeof html !== 'string') {
+                const response = await fetch(targetUrl.href, { credentials: 'same-origin' });
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                html = await response.text();
+                pageCache.set(cacheKey, html);
             }
 
-            const html = await response.text();
             if (seq !== navSeq) {
                 return;
             }
@@ -152,7 +171,7 @@
             const currentMain = document.getElementById('app-main');
 
             if (!nextMain || !currentMain) {
-                window.location.href = targetHref;
+                window.location.href = targetUrl.href;
                 return;
             }
 
@@ -164,14 +183,14 @@
             }
 
             if (shouldPush) {
-                window.history.pushState({ url: targetHref }, '', targetHref);
+                window.history.pushState({ url: targetUrl.href }, '', targetUrl.href);
             }
 
             syncDebugMode();
             initPalace();
         } catch (err) {
             console.error('SPA navigation failed, falling back to full load:', err);
-            window.location.href = targetHref;
+            window.location.href = targetUrl.href;
         }
     }
 
@@ -221,7 +240,8 @@
         // KRİTİK: AudioContext kilidini fetch öncesinde senkron user-gesture içinde aç
         unlockAudio();
 
-        if (targetUrl.href === window.location.href) {
+        const currentUrl = new URL(window.location.href);
+        if (isSameRoute(targetUrl, currentUrl)) {
             return;
         }
 
@@ -229,6 +249,7 @@
     }
 
     function bootstrap() {
+        pageCache.set(normalizePathname(window.location.pathname), document.documentElement.outerHTML);
         mountBrandHeader();
         syncDebugMode();
         initPalace();
