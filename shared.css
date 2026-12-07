@@ -312,14 +312,17 @@ body {
 }
 
 .palace-label-left .palace-gold-title {
-    font-size: min(2.15vw, 3.8vh);
-    font-size: 2.15cqw;
+    font-size: clamp(8px, 1.65vw, 31px);
+    font-size: clamp(8px, 1.65cqw, 31px);
+    line-height: 1.12;
+    letter-spacing: 0.025em;
 }
 
 .palace-label-center .palace-gold-title {
-    font-size: min(2.35vw, 4.15vh);
-    font-size: 2.35cqw;
-    letter-spacing: 0.055em;
+    font-size: clamp(10px, 2.55vw, 46px);
+    font-size: clamp(10px, 2.55cqw, 46px);
+    line-height: 1.15;
+    letter-spacing: 0.11em;
     white-space: nowrap;
 }
 
