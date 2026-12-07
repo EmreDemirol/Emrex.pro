@@ -1,11 +1,16 @@
 (function () {
-    const supportsHover = window.matchMedia('(hover: hover)').matches;
+    "use strict";
+
+    if (window.__emrexAppBootstrapped) {
+        return;
+    }
+    window.__emrexAppBootstrapped = true;
+
     const pageCache = new Map();
-    let audioCtx = null;
     let navSeq = 0;
 
     function normalizePathname(pathname) {
-        return pathname.replace(/\/index\.html$/i, '/');
+        return pathname.replace(/\/index\.html$/i, "/");
     }
 
     function isSameRoute(urlA, urlB) {
@@ -16,132 +21,149 @@
         );
     }
 
-    function syncAudioState() {
-        document.documentElement.dataset.audioState = audioCtx ? audioCtx.state : 'uninitialized';
+    function canHoverWithMouse() {
+        return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     }
 
-    function unlockAudio() {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) {
-            return;
+    function mountSharedChrome() {
+        // 1. Sol Üst Sabit Marka Bileşeni ([İkon] EmreX.pro)
+        if (!document.querySelector(".brand-logo")) {
+            const link = document.createElement("a");
+            link.href = "./";
+            link.className = "brand-logo";
+            link.setAttribute("aria-label", "EmreX.pro Ana Sayfa");
+
+            const icon = document.createElement("img");
+            icon.src = "assets/ikon.webp";
+            icon.alt = "EmreX.pro";
+            icon.className = "brand-icon";
+            icon.setAttribute("draggable", "false");
+
+            const wordmark = document.createElement("span");
+            wordmark.className = "brand-wordmark";
+
+            const emreSpan = document.createElement("span");
+            emreSpan.className = "silver-text";
+            emreSpan.textContent = "Emre";
+
+            const xSpan = document.createElement("span");
+            xSpan.className = "gold-x";
+            xSpan.textContent = "X";
+
+            const proSpan = document.createElement("span");
+            proSpan.className = "silver-text";
+            proSpan.textContent = ".pro";
+
+            wordmark.appendChild(emreSpan);
+            wordmark.appendChild(xSpan);
+            wordmark.appendChild(proSpan);
+
+            link.appendChild(icon);
+            link.appendChild(wordmark);
+            document.body.prepend(link);
         }
-        if (!audioCtx) {
-            audioCtx = new AudioContextClass();
-            audioCtx.addEventListener('statechange', syncAudioState);
+
+        // 2. Sağ Üst Sabit AYARLAR Bağlantısı (SPA Uyumlu, i18n Hazır)
+        if (!document.querySelector(".header-settings-btn")) {
+            const settingsLink = document.createElement("a");
+            settingsLink.href = "ayarlar.html";
+            settingsLink.className = "header-settings-btn";
+            settingsLink.setAttribute("aria-label", "Ayarlar");
+
+            settingsLink.innerHTML =
+                '<svg class="header-settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<circle cx="12" cy="12" r="3"></circle>' +
+                    '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>' +
+                '</svg>' +
+                '<span data-i18n="nav.settings">AYARLAR</span>';
+
+            document.body.appendChild(settingsLink);
         }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume().then(syncAudioState).catch(function (err) {
-                console.warn('AudioContext resume failed:', err);
-            });
-        }
-        syncAudioState();
     }
 
-    function playHoverTone(freq) {
-        if (!audioCtx || audioCtx.state !== 'running') {
-            return;
-        }
-
-        const now = audioCtx.currentTime;
-        const duration = 0.15;
-
-        const masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.0001, now);
-        masterGain.gain.linearRampToValueAtTime(0.045, now + 0.012);
-        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        masterGain.connect(audioCtx.destination);
-
-        // Temel sıcak harmonik ton
-        const osc1 = audioCtx.createOscillator();
-        osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(freq, now);
-        osc1.connect(masterGain);
-
-        // İnce metalik/altın üst harmonik
-        const osc2 = audioCtx.createOscillator();
-        const overtoneGain = audioCtx.createGain();
-        osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(freq * 2.0, now);
-        overtoneGain.gain.setValueAtTime(0.22, now);
-        osc2.connect(overtoneGain);
-        overtoneGain.connect(masterGain);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + duration + 0.01);
-        osc2.stop(now + duration + 0.01);
-    }
-
-    function mountBrandHeader() {
-        if (document.querySelector('.brand-logo')) {
-            return;
-        }
-
-        const link = document.createElement('a');
-        link.href = './';
-        link.className = 'brand-logo';
-        link.setAttribute('aria-label', 'EmreX.pro Ana Sayfa');
-
-        const icon = document.createElement('img');
-        icon.src = 'assets/ikon.webp';
-        icon.alt = 'EmreX.pro';
-        icon.className = 'brand-icon';
-
-        const wordmark = document.createElement('span');
-        wordmark.className = 'brand-wordmark';
-
-        const emreSpan = document.createElement('span');
-        emreSpan.className = 'silver-text';
-        emreSpan.textContent = 'Emre';
-
-        const xSpan = document.createElement('span');
-        xSpan.className = 'gold-x';
-        xSpan.textContent = 'X';
-
-        const proSpan = document.createElement('span');
-        proSpan.className = 'silver-text';
-        proSpan.textContent = '.pro';
-
-        wordmark.appendChild(emreSpan);
-        wordmark.appendChild(xSpan);
-        wordmark.appendChild(proSpan);
-
-        link.appendChild(icon);
-        link.appendChild(wordmark);
-
-        document.body.prepend(link);
+    function syncActiveHeaderState() {
+        const settingsLink = document.querySelector(".header-settings-btn");
+        if (!settingsLink) return;
+        const path = normalizePathname(window.location.pathname);
+        const isSettingsArea = /\/(ayarlar|ses-modu)\.html$/i.test(path);
+        settingsLink.classList.toggle("is-active", isSettingsArea);
     }
 
     function syncDebugMode() {
         const params = new URLSearchParams(window.location.search);
-        document.documentElement.classList.toggle('debug-mode', params.get('debug') === '1');
+        document.documentElement.classList.toggle("debug-mode", params.get("debug") === "1");
     }
 
     function initPalace() {
-        const palaceSvg = document.getElementById('palaceSvg');
-        if (!palaceSvg || palaceSvg.dataset.initialized === '1') {
+        const lockWrap = document.getElementById("palaceAspectLock");
+        const palaceSvg = document.getElementById("palaceSvg");
+        if (!palaceSvg || palaceSvg.dataset.initialized === "1") {
             return;
         }
-        palaceSvg.dataset.initialized = '1';
+        palaceSvg.dataset.initialized = "1";
 
-        const wings = palaceSvg.querySelectorAll('.wing-link');
+        const setWingHover = function (wingIndex, active) {
+            if (!lockWrap) return;
+            lockWrap.classList.toggle("is-dimmed", active);
+            palaceSvg.classList.toggle("is-dimmed", active);
+            lockWrap.dataset.litWing = active ? String(wingIndex) : "";
+        };
+
+        const wings = palaceSvg.querySelectorAll(".wing-link");
         wings.forEach(function (wing) {
-            wing.addEventListener('mouseenter', function () {
-                if (supportsHover) {
-                    palaceSvg.classList.add('is-dimmed');
-                    const freq = parseFloat(wing.dataset.freq);
-                    if (!Number.isNaN(freq)) {
-                        playHoverTone(freq);
-                    }
+            const wingIndex = parseInt(wing.dataset.wing || "0", 10);
+
+            wing.addEventListener("pointerenter", function (e) {
+                if (e.pointerType === "touch" || !canHoverWithMouse()) {
+                    return;
+                }
+                setWingHover(wingIndex, true);
+                if (window.EmreXSound) {
+                    window.EmreXSound.playLayer1Wing(wingIndex, false);
                 }
             });
 
-            wing.addEventListener('mouseleave', function () {
-                if (supportsHover) {
-                    palaceSvg.classList.remove('is-dimmed');
+            wing.addEventListener("pointerleave", function (e) {
+                if (e.pointerType === "touch" || !canHoverWithMouse()) {
+                    return;
                 }
+                setWingHover(wingIndex, false);
             });
         });
+
+        // Mobil erişim kartları da aynı kanat indeksine sahiptir
+        const mobileCards = document.querySelectorAll(".mobile-wing-card");
+        mobileCards.forEach(function (card) {
+            const wingIndex = parseInt(card.dataset.wing || "0", 10);
+            card.addEventListener("pointerenter", function (e) {
+                if (e.pointerType === "touch" || !canHoverWithMouse()) {
+                    return;
+                }
+                setWingHover(wingIndex, true);
+                if (window.EmreXSound) {
+                    window.EmreXSound.playLayer1Wing(wingIndex, false);
+                }
+            });
+            card.addEventListener("pointerleave", function (e) {
+                if (e.pointerType === "touch" || !canHoverWithMouse()) {
+                    return;
+                }
+                setWingHover(wingIndex, false);
+            });
+        });
+    }
+
+    function mountActiveView() {
+        syncDebugMode();
+        syncActiveHeaderState();
+        initPalace();
+        if (window.EmreXSound) {
+            if (document.getElementById("smPageRoot")) {
+                window.EmreXSound.mountSoundModePage();
+            } else {
+                window.EmreXSound.unmountSoundModePage();
+            }
+        }
     }
 
     async function navigateTo(targetHref, options) {
@@ -152,10 +174,10 @@
 
         try {
             let html = pageCache.get(cacheKey);
-            if (typeof html !== 'string') {
-                const response = await fetch(targetUrl.href, { credentials: 'same-origin' });
+            if (typeof html !== "string") {
+                const response = await fetch(targetUrl.href, { credentials: "same-origin" });
                 if (!response.ok) {
-                    throw new Error('HTTP ' + response.status);
+                    throw new Error("HTTP " + response.status);
                 }
                 html = await response.text();
                 pageCache.set(cacheKey, html);
@@ -166,13 +188,18 @@
             }
 
             const parser = new DOMParser();
-            const nextDoc = parser.parseFromString(html, 'text/html');
-            const nextMain = nextDoc.getElementById('app-main');
-            const currentMain = document.getElementById('app-main');
+            const nextDoc = parser.parseFromString(html, "text/html");
+            const nextMain = nextDoc.getElementById("app-main");
+            const currentMain = document.getElementById("app-main");
 
             if (!nextMain || !currentMain) {
                 window.location.href = targetUrl.href;
                 return;
+            }
+
+            // Mevcut sayfa ses-modu.html ise rAF döngüsünü ve dinleyicileri DOM değişmeden önce sıfırla
+            if (window.EmreXSound) {
+                window.EmreXSound.unmountSoundModePage();
             }
 
             const importedMain = document.importNode(nextMain, true);
@@ -183,13 +210,13 @@
             }
 
             if (shouldPush) {
-                window.history.pushState({ url: targetUrl.href }, '', targetUrl.href);
+                window.history.pushState({ url: targetUrl.href }, "", targetUrl.href);
             }
 
-            syncDebugMode();
-            initPalace();
+            window.scrollTo(0, 0);
+            mountActiveView();
         } catch (err) {
-            console.error('SPA navigation failed, falling back to full load:', err);
+            console.error("SPA navigation failed, falling back to full load:", err);
             window.location.href = targetUrl.href;
         }
     }
@@ -206,18 +233,18 @@
             return;
         }
 
-        const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+        const link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
         if (!link) {
             return;
         }
 
-        const targetAttr = link.getAttribute('target');
-        if ((targetAttr && targetAttr !== '_self') || link.hasAttribute('download')) {
+        const targetAttr = link.getAttribute("target");
+        if ((targetAttr && targetAttr !== "_self") || link.hasAttribute("download")) {
             return;
         }
 
-        const attrHref = link.getAttribute('href');
-        if (!attrHref || attrHref.startsWith('#') || attrHref.startsWith('mailto:') || attrHref.startsWith('tel:')) {
+        const attrHref = link.getAttribute("href");
+        if (!attrHref || attrHref.startsWith("#") || attrHref.startsWith("mailto:") || attrHref.startsWith("tel:")) {
             return;
         }
 
@@ -226,7 +253,6 @@
             return;
         }
 
-        // Aynı sayfa içi hash değişikliğinde SPA geçişi yapma
         if (
             targetUrl.pathname === window.location.pathname &&
             targetUrl.search === window.location.search &&
@@ -237,8 +263,15 @@
 
         event.preventDefault();
 
-        // KRİTİK: AudioContext kilidini fetch öncesinde senkron user-gesture içinde aç
-        unlockAudio();
+        // KRİTİK: Tekil AudioContext kilidini fetch öncesinde senkron user-gesture içinde aç
+        // ve dokunmatik/tıklama anında saray kanadı ise Katman 1 sesini gecikmesiz çal
+        if (window.EmreXSound) {
+            window.EmreXSound.unlockFromGesture(event);
+            if (link.classList.contains("wing-link") || link.classList.contains("mobile-wing-card")) {
+                const wingIndex = parseInt(link.dataset.wing || "0", 10);
+                window.EmreXSound.playLayer1Wing(wingIndex, true);
+            }
+        }
 
         const currentUrl = new URL(window.location.href);
         if (isSameRoute(targetUrl, currentUrl)) {
@@ -249,28 +282,25 @@
     }
 
     function bootstrap() {
+        // İlk yüklenen sayfanın temiz HTML şablonunu mount öncesi önbelleğe al
         pageCache.set(normalizePathname(window.location.pathname), document.documentElement.outerHTML);
-        mountBrandHeader();
-        syncDebugMode();
-        initPalace();
+        mountSharedChrome();
+        mountActiveView();
 
-        window.addEventListener('pointerdown', unlockAudio, { passive: true });
-        window.addEventListener('keydown', unlockAudio, { passive: true });
-        document.addEventListener('click', handleLinkClick);
-        window.addEventListener('popstate', function () {
+        document.addEventListener("click", handleLinkClick);
+        window.addEventListener("popstate", function () {
             navigateTo(window.location.href, { pushState: false });
         });
     }
 
-    // Salt-okunur teşhis yardımcısı
     window.__emrexApp = {
         getAudioState: function () {
-            return audioCtx ? audioCtx.state : 'uninitialized';
+            return window.EmreXSound ? window.EmreXSound.getAudioState() : "uninitialized";
         }
     };
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bootstrap, { once: true });
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootstrap, { once: true });
     } else {
         bootstrap();
     }

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ses Modu | EmreX.pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Aldrich&family=Cherish&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <script src="sound-mode.js" defer></script>
+    <script src="header.js" defer></script>
+</head>
+<body>
+    <main id="app-main" class="sm-page-stage">
+        <div id="smPageRoot" class="sm-container">
+
+            <!-- Üst Bar: ← AYARLAR Dönüşü, Başlık ve Tekil SES AÇIK/KAPALI Anahtarı -->
+            <header class="sm-panel sm-topbar">
+                <div class="sm-topbar-left">
+                    <a href="ayarlar.html" class="sm-back-btn" data-i18n="nav.back_settings">← AYARLAR</a>
+                    <div class="sm-title-block">
+                        <div class="sm-title-row">
+                            <h1 class="sm-main-title" data-i18n="sound_mode.title">SES MODU YAPILANDIRMASI</h1>
+                            <span id="smActiveBadge" class="sm-badge-gold">19 · Akustik Kuyruklu</span>
+                        </div>
+                        <p class="sm-subtitle" data-i18n="sound_mode.subtitle">
+                            Katmanlı mimari (Ana Sayfa 3 Kanat + Evrensel UI Pentatonik Dizi), 40 sentezlenmiş ses ve gerçek zamanlı akustik kalibrasyon.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="sm-topbar-right">
+                    <button
+                        type="button"
+                        id="smMuteToggleBtn"
+                        data-no-hover-sound="true"
+                        aria-pressed="true"
+                        class="sm-mute-btn is-on"
+                    >
+                        SES: AÇIK
+                    </button>
+                </div>
+            </header>
+
+            <!-- 1. 6 Hızlı Hazır Profil -->
+            <section class="sm-panel">
+                <div class="sm-section-head">
+                    <h2 class="sm-section-title" data-i18n="sound_mode.presets_title">HIZLI HAZIR PROFİLLER (6 PROFİL)</h2>
+                    <span class="sm-hint-mono" data-i18n="sound_mode.presets_hint">Üzerinde Gezin = Katman 2 · Tıkla = Profili Uygula</span>
+                </div>
+                <div id="smPresetsGrid" class="sm-presets-grid"></div>
+            </section>
+
+            <!-- 2. Canlı Dalga Formu (Altın Osiloskop) & Telemetri -->
+            <section class="sm-panel">
+                <div class="sm-section-head">
+                    <h2 class="sm-section-title" data-i18n="sound_mode.scope_title">CANLI DALGA FORMU (OSİLOSKOP) &amp; TELEMETRİ</h2>
+                    <div class="sm-telemetry-row">
+                        <span id="smTeleSound" class="sm-tele-pill is-gold">SES: 19</span>
+                        <span id="smTeleLayer" class="sm-tele-pill">KATMAN: HAZIR</span>
+                        <span id="smTeleFreq" class="sm-tele-pill">FREKANS: —</span>
+                        <span id="smTelePoly" class="sm-tele-pill">POLİFONİ: 0/6</span>
+                        <span id="smTeleThrottle" class="sm-tele-pill">THROTTLE: 50 ms</span>
+                    </div>
+                </div>
+                <div id="smScopeBox" class="sm-scope-box">
+                    <canvas id="smScopeCanvas" class="sm-scope-canvas"></canvas>
+                </div>
+            </section>
+
+            <!-- 3. Katman 1 ve Katman 2 Canlı Test Pedleri -->
+            <div class="sm-dual-grid">
+                <section class="sm-panel sm-dual-left">
+                    <div class="sm-section-head">
+                        <div>
+                            <h3 class="sm-section-title" data-i18n="sound_mode.l1_pad_title">KATMAN 1 TEST PEDİ (3 KANAT)</h3>
+                            <p class="sm-subtitle" data-i18n="sound_mode.l1_pad_desc">Ana Sayfa Saray Kanatları · Tam Şiddet</p>
+                        </div>
+                        <button type="button" id="smPlayTripleBtn" class="sm-action-chip" data-i18n="sound_mode.play_triple">
+                            ▶ ÜÇLÜYÜ ÇAL
+                        </button>
+                    </div>
+
+                    <div id="smMiniWingsWrap" class="sm-mini-wings-wrap">
+                        <button type="button" data-mini-wing="0" class="sm-mini-wing-pad">
+                            <span data-i18n="sound_mode.wing_left">Sol Kanat</span>
+                            <span id="smMiniWingNote0" class="sm-mini-wing-note">0 st</span>
+                        </button>
+                        <button type="button" data-mini-wing="1" class="sm-mini-wing-pad">
+                            <span data-i18n="sound_mode.wing_center">Merkez</span>
+                            <span id="smMiniWingNote1" class="sm-mini-wing-note">+4 st</span>
+                        </button>
+                        <button type="button" data-mini-wing="2" class="sm-mini-wing-pad">
+                            <span data-i18n="sound_mode.wing_right">Sağ Kanat</span>
+                            <span id="smMiniWingNote2" class="sm-mini-wing-note">+7 st</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="sm-panel sm-dual-right">
+                    <div class="sm-section-head">
+                        <div>
+                            <h3 class="sm-section-title" data-i18n="sound_mode.l2_pad_title">KATMAN 2 TEST PEDİ (7 PENTATONİK ADIM)</h3>
+                            <p class="sm-subtitle" data-i18n="sound_mode.l2_pad_desc">Fareyi 7 buton üzerinden kaydırarak pentatonik geçişi duyun</p>
+                        </div>
+                        <button type="button" id="smPlayScaleBtn" class="sm-action-chip" data-i18n="sound_mode.play_scale">
+                            ▶ DİZİYİ ÇAL
+                        </button>
+                    </div>
+
+                    <div id="smPentaPadRow" class="sm-penta-row"></div>
+                </section>
+            </div>
+
+            <!-- 4. İnce Ayar Sürgüleri (8 Kontrol) & Katman 1/2 Mimari Ayarları -->
+            <div class="sm-tuning-grid">
+                <section class="sm-panel sm-tuning-left">
+                    <div class="sm-section-head sm-border-bottom">
+                        <h2 class="sm-section-title" data-i18n="sound_mode.sliders_title">İNCE AYAR KONTROLLERİ (8 SÜRGÜ)</h2>
+                        <span class="sm-hint-mono" data-i18n="sound_mode.sliders_hint">ANLIK SENTEZ KALİBRASYONU</span>
+                    </div>
+
+                    <div class="sm-sliders-grid">
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlMasterVol" data-i18n="sound_mode.sl_master">Ana Ses Seviyesi</label>
+                                <span id="smValMasterVol" class="sm-slider-val">65%</span>
+                            </div>
+                            <input id="smSlMasterVol" type="range" min="0" max="100" step="1" value="65" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlDuration" data-i18n="sound_mode.sl_duration">Süre Çarpanı</label>
+                                <span id="smValDuration" class="sm-slider-val">1.00x</span>
+                            </div>
+                            <input id="smSlDuration" type="range" min="0.30" max="2.50" step="0.05" value="1.00" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlPitch" data-i18n="sound_mode.sl_pitch">Perde / İncelik</label>
+                                <span id="smValPitch" class="sm-slider-val">0.0 st</span>
+                            </div>
+                            <input id="smSlPitch" type="range" min="-12" max="12" step="0.5" value="0" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlCutoff" data-i18n="sound_mode.sl_cutoff">Filtre Parlaklığı</label>
+                                <span id="smValCutoff" class="sm-slider-val">7200 Hz</span>
+                            </div>
+                            <input id="smSlCutoff" type="range" min="400" max="12000" step="100" value="7200" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlAttack" data-i18n="sound_mode.sl_attack">Atak / Yumuşaklık</label>
+                                <span id="smValAttack" class="sm-slider-val">5 ms</span>
+                            </div>
+                            <input id="smSlAttack" type="range" min="1" max="80" step="1" value="5" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlDecay" data-i18n="sound_mode.sl_decay">Sönümleme / Kuyruk</label>
+                                <span id="smValDecay" class="sm-slider-val">1.00x</span>
+                            </div>
+                            <input id="smSlDecay" type="range" min="0.40" max="2.50" step="0.05" value="1.00" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlSweep" data-i18n="sound_mode.sl_sweep">Işın / Frekans Kayması</label>
+                                <span id="smValSweep" class="sm-slider-val">0%</span>
+                            </div>
+                            <input id="smSlSweep" type="range" min="-100" max="100" step="5" value="0" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlWarmth" data-i18n="sound_mode.sl_warmth">Harmonik / Detune Zenginliği</label>
+                                <span id="smValWarmth" class="sm-slider-val">35%</span>
+                            </div>
+                            <input id="smSlWarmth" type="range" min="0" max="100" step="2" value="35" class="sm-range" />
+                        </div>
+                    </div>
+                </section>
+
+                <section class="sm-panel sm-tuning-right">
+                    <div class="sm-section-head sm-border-bottom">
+                        <h2 class="sm-section-title" data-i18n="sound_mode.layers_title">KATMAN 1 &amp; KATMAN 2 MİMARİSİ</h2>
+                        <button type="button" id="smLayer2ToggleBtn" class="sm-l2-toggle is-on">
+                            Katman 2: AKTİF
+                        </button>
+                    </div>
+
+                    <div class="sm-field-group">
+                        <label for="smSelWingLayout" class="sm-field-label" data-i18n="sound_mode.wing_layout_label">
+                            Katman 1 — Ana Menü 3 Kanat Ton Dizilimi
+                        </label>
+                        <select id="smSelWingLayout" class="sm-select">
+                            <option value="asc">1. Soldan Sağa İncelen (0, +4, +7 st)</option>
+                            <option value="desc">2. Soldan Sağa Kalınlaşan (+7, +4, 0 st)</option>
+                            <option value="centerLow">3. Merkez Kalın (+4, -3, +7 st)</option>
+                            <option value="centerHigh">4. Merkez İnce (0, +7, +4 st)</option>
+                            <option value="goldChord">5. Altın Akor Üçlüsü (0, +7, +12 st)</option>
+                            <option value="fixed">6. Sabit Tek Ton (0, 0, 0 st)</option>
+                        </select>
+                    </div>
+
+                    <div class="sm-field-group">
+                        <label for="smSelScaleMode" class="sm-field-label" data-i18n="sound_mode.scale_mode_label">
+                            Katman 2 — İç Sayfa Pentatonik Dizi
+                        </label>
+                        <select id="smSelScaleMode" class="sm-select">
+                            <option value="majorPenta">Majör Pentatonik (C D E G A C5 D5)</option>
+                            <option value="minorPenta">Minör Pentatonik (C Eb F G Bb C5 Eb5)</option>
+                            <option value="goldDoReMi">Altın Do-Re-Mi (C D E F G A B)</option>
+                            <option value="fixedMicro">Sabit Mikro-Ton (0 st)</option>
+                        </select>
+                    </div>
+
+                    <div class="sm-l2-sliders">
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlUiVol" data-i18n="sound_mode.sl_ui_vol">Katman 2 Ses Oranı</label>
+                                <span id="smValUiVol" class="sm-slider-val">45%</span>
+                            </div>
+                            <input id="smSlUiVol" type="range" min="15" max="100" step="1" value="45" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlUiDur" data-i18n="sound_mode.sl_ui_dur">Katman 2 Süre Oranı</label>
+                                <span id="smValUiDur" class="sm-slider-val">65%</span>
+                            </div>
+                            <input id="smSlUiDur" type="range" min="30" max="100" step="1" value="65" class="sm-range" />
+                        </div>
+
+                        <div class="sm-slider-box">
+                            <div class="sm-slider-head">
+                                <label for="smSlThrottle" data-i18n="sound_mode.sl_throttle">Throttle Aralığı (Yığılma Koruması)</label>
+                                <span id="smValThrottle" class="sm-slider-val">50 ms</span>
+                            </div>
+                            <input id="smSlThrottle" type="range" min="30" max="140" step="5" value="50" class="sm-range" />
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 5. 40 Seslik Birleşik Katalog (01–40, # işareti olmadan) -->
+            <section class="sm-panel">
+                <div class="sm-catalog-head">
+                    <div>
+                        <h2 class="sm-section-title" data-i18n="sound_mode.catalog_title">40 SESLİK BİRLEŞİK KATALOG</h2>
+                        <p class="sm-subtitle" data-i18n="sound_mode.catalog_desc">
+                            Kartlar üzerinde gezinirken Katman 2 pentatonik sesi duyulur; tıkladığınızda ses seçilir ve Katman 1 önizlemesi çalar.
+                        </p>
+                    </div>
+                    <input
+                        type="text"
+                        id="smCatalogSearch"
+                        placeholder="Ses ara (01, piyano, lazer, tık)..."
+                        class="sm-search-input"
+                    />
+                </div>
+
+                <div id="smCatalogTabs" class="sm-cat-tabs">
+                    <button type="button" data-cat="all" class="sm-cat-tab is-active" data-i18n="sound_mode.cat_all">Tümü (40)</button>
+                    <button type="button" data-cat="ui" class="sm-cat-tab" data-i18n="sound_mode.cat_ui">UI &amp; Mekanik (18)</button>
+                    <button type="button" data-cat="piano" class="sm-cat-tab" data-i18n="sound_mode.cat_piano">Piyano &amp; Akustik (12)</button>
+                    <button type="button" data-cat="tech" class="sm-cat-tab" data-i18n="sound_mode.cat_tech">Teknoloji &amp; Uzay (10)</button>
+                </div>
+
+                <div id="smCatalogGrid" class="sm-catalog-grid"></div>
+            </section>
+
+            <!-- 6. Alt Aksiyon Çubuğu -->
+            <footer class="sm-panel sm-footer-bar">
+                <div class="sm-footer-summary">
+                    <span data-i18n="sound_mode.active_config">Aktif Yapılandırma:</span>
+                    <strong id="smBottomSummary" class="sm-gold-strong">19 · Akustik Kuyruklu</strong>
+                </div>
+                <div class="sm-footer-actions">
+                    <button type="button" id="smResetDefaultsBtn" class="sm-btn-secondary" data-i18n="sound_mode.reset_btn">
+                        Varsayılanlara Sıfırla
+                    </button>
+                    <button type="button" id="smCopyConfigBtn" class="sm-btn-primary" data-i18n="sound_mode.copy_btn">
+                        Aktif Ses Ayarını JSON/JS Kopyala
+                    </button>
+                </div>
+            </footer>
+
+            <div id="smToastBox" class="sm-toast" role="status" aria-live="polite"></div>
+        </div>
+    </main>
+</body>
+</html>
