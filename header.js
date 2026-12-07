@@ -8,6 +8,9 @@
 
     const pageCache = new Map();
     let navSeq = 0;
+    let touchNavTimer = null;
+    let lastTouchWing = null;
+    let lastTouchSoundAt = 0;
 
     function normalizePathname(pathname) {
         return pathname.replace(/\/index\.html$/i, "/");
@@ -98,19 +101,52 @@
         document.documentElement.classList.toggle("debug-mode", params.get("debug") === "1");
     }
 
-    function initPalace() {
+    function resetPalaceLighting() {
+        if (touchNavTimer) {
+            clearTimeout(touchNavTimer);
+            touchNavTimer = null;
+        }
+        lastTouchWing = null;
         const lockWrap = document.getElementById("palaceAspectLock");
         const palaceSvg = document.getElementById("palaceSvg");
-        if (!palaceSvg || palaceSvg.dataset.initialized === "1") {
+        if (lockWrap) {
+            lockWrap.classList.remove("is-dimmed");
+            lockWrap.dataset.litWing = "";
+        }
+        if (palaceSvg) {
+            palaceSvg.classList.remove("is-dimmed");
+        }
+    }
+
+    function setPalaceWingLit(wingIndex, active) {
+        const lockWrap = document.getElementById("palaceAspectLock");
+        const palaceSvg = document.getElementById("palaceSvg");
+        if (!lockWrap || !palaceSvg) return;
+        lockWrap.classList.toggle("is-dimmed", active);
+        palaceSvg.classList.toggle("is-dimmed", active);
+        lockWrap.dataset.litWing = active ? String(wingIndex) : "";
+    }
+
+    function initPalace() {
+        const palaceSvg = document.getElementById("palaceSvg");
+        if (!palaceSvg) {
+            return;
+        }
+        resetPalaceLighting();
+
+        if (palaceSvg.dataset.initialized === "1") {
             return;
         }
         palaceSvg.dataset.initialized = "1";
 
-        const setWingHover = function (wingIndex, active) {
-            if (!lockWrap) return;
-            lockWrap.classList.toggle("is-dimmed", active);
-            palaceSvg.classList.toggle("is-dimmed", active);
-            lockWrap.dataset.litWing = active ? String(wingIndex) : "";
+        const triggerTouchHighlight = function (wingIndex, e) {
+            lastTouchWing = wingIndex;
+            setPalaceWingLit(wingIndex, true);
+            if (window.EmreXSound) {
+                window.EmreXSound.unlockFromGesture(e);
+                window.EmreXSound.playLayer1Wing(wingIndex, true);
+                lastTouchSoundAt = Date.now();
+            }
         };
 
         const wings = palaceSvg.querySelectorAll(".wing-link");
@@ -121,7 +157,7 @@
                 if (e.pointerType === "touch" || !canHoverWithMouse()) {
                     return;
                 }
-                setWingHover(wingIndex, true);
+                setPalaceWingLit(wingIndex, true);
                 if (window.EmreXSound) {
                     window.EmreXSound.playLayer1Wing(wingIndex, false);
                 }
@@ -131,28 +167,26 @@
                 if (e.pointerType === "touch" || !canHoverWithMouse()) {
                     return;
                 }
-                setWingHover(wingIndex, false);
+                setPalaceWingLit(wingIndex, false);
             });
-        });
 
-        // Mobil erişim kartları da aynı kanat indeksine sahiptir
-        const mobileCards = document.querySelectorAll(".mobile-wing-card");
-        mobileCards.forEach(function (card) {
-            const wingIndex = parseInt(card.dataset.wing || "0", 10);
-            card.addEventListener("pointerenter", function (e) {
-                if (e.pointerType === "touch" || !canHoverWithMouse()) {
+            wing.addEventListener("pointerdown", function (e) {
+                if (e.pointerType !== "touch" && e.pointerType !== "pen" && canHoverWithMouse()) {
                     return;
                 }
-                setWingHover(wingIndex, true);
-                if (window.EmreXSound) {
-                    window.EmreXSound.playLayer1Wing(wingIndex, false);
-                }
+                triggerTouchHighlight(wingIndex, e);
             });
-            card.addEventListener("pointerleave", function (e) {
-                if (e.pointerType === "touch" || !canHoverWithMouse()) {
-                    return;
+
+            if (!window.PointerEvent) {
+                wing.addEventListener("touchstart", function (e) {
+                    triggerTouchHighlight(wingIndex, e);
+                }, { passive: true });
+            }
+
+            wing.addEventListener("pointercancel", function () {
+                if (!touchNavTimer) {
+                    resetPalaceLighting();
                 }
-                setWingHover(wingIndex, false);
             });
         });
     }
@@ -171,6 +205,7 @@
     }
 
     async function navigateTo(targetHref, options) {
+        resetPalaceLighting();
         const shouldPush = options && options.pushState !== false;
         const seq = ++navSeq;
         const targetUrl = new URL(targetHref, window.location.href);
@@ -267,21 +302,39 @@
 
         event.preventDefault();
 
+        const isWingLink = link.classList.contains("wing-link");
+        const wingIndex = isWingLink ? parseInt(link.dataset.wing || "0", 10) : -1;
+        const isTouchHighlight = isWingLink && (lastTouchWing === wingIndex || !canHoverWithMouse());
+
         // KRİTİK: Tekil AudioContext kilidini fetch öncesinde senkron user-gesture içinde aç
-        // ve dokunmatik/tıklama anında saray kanadı ise Katman 1 sesini gecikmesiz çal
+        // ve tıklama anında saray kanadı ise Katman 1 sesini gecikmesiz çal (pointerdown'da çalındıysa tekrar etme)
         if (window.EmreXSound) {
             window.EmreXSound.unlockFromGesture(event);
-            if (link.classList.contains("wing-link") || link.classList.contains("mobile-wing-card")) {
-                const wingIndex = parseInt(link.dataset.wing || "0", 10);
+            if (isWingLink && (!isTouchHighlight || (Date.now() - lastTouchSoundAt) > 400)) {
                 window.EmreXSound.playLayer1Wing(wingIndex, true);
             }
         }
 
         const currentUrl = new URL(window.location.href);
         if (isSameRoute(targetUrl, currentUrl)) {
+            resetPalaceLighting();
             return;
         }
 
+        if (isTouchHighlight) {
+            if (touchNavTimer) {
+                clearTimeout(touchNavTimer);
+            }
+            setPalaceWingLit(wingIndex, true);
+            touchNavTimer = setTimeout(function () {
+                touchNavTimer = null;
+                resetPalaceLighting();
+                navigateTo(targetUrl.href, { pushState: true });
+            }, 220);
+            return;
+        }
+
+        resetPalaceLighting();
         navigateTo(targetUrl.href, { pushState: true });
     }
 
@@ -292,7 +345,9 @@
         mountActiveView();
 
         document.addEventListener("click", handleLinkClick);
+        window.addEventListener("pageshow", resetPalaceLighting);
         window.addEventListener("popstate", function () {
+            resetPalaceLighting();
             navigateTo(window.location.href, { pushState: false });
         });
     }

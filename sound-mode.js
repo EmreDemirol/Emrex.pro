@@ -2067,7 +2067,6 @@
                 target.id === "smMuteToggleBtn" ||
                 target.hasAttribute("data-no-hover-sound") ||
                 target.classList.contains("wing-link") ||
-                target.classList.contains("mobile-wing-card") ||
                 target.classList.contains("sm-mini-wing-pad")
             ) {
                 return;
