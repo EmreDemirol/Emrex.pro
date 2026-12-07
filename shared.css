@@ -30,7 +30,18 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.brand-icon-link {
+    display: inline-flex;
+    align-items: center;
     text-decoration: none;
+    cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
     -webkit-user-drag: none;
@@ -50,7 +61,7 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .brand-logo:hover .brand-icon {
+    .brand-icon-link:hover .brand-icon {
         filter: brightness(1.25);
     }
 }
@@ -58,6 +69,7 @@ body {
 .brand-wordmark {
     display: inline-flex;
     align-items: baseline;
+    cursor: default;
 }
 
 /* Parlak Gümüş (Aldrich Fontu) — KESİNLİKLE KORUNAN DEĞERLER */
@@ -1366,7 +1378,7 @@ input[type="range"].sm-range::-moz-range-thumb {
 
 /* Dokunmatik Cihazlarda Takılı Hover (Sticky Hover) Koruması */
 @media (hover: none), (pointer: coarse) {
-    .brand-logo:hover .brand-icon {
+    .brand-icon-link:hover .brand-icon {
         filter: none;
     }
 

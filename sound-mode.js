@@ -2032,7 +2032,7 @@
     const HOVER_SELECTOR = [
         "[data-ui-sound]",
         ".header-settings-btn",
-        ".brand-logo",
+        ".brand-icon-link",
         ".settings-card",
         ".sm-back-btn",
         "button",

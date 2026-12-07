@@ -26,18 +26,22 @@
     }
 
     function mountSharedChrome() {
-        // 1. Sol Üst Sabit Marka Bileşeni ([İkon] EmreX.pro)
+        // 1. Sol Üst Sabit Marka Bileşeni ([İkon Link] + EmreX.pro Metni)
         if (!document.querySelector(".brand-logo")) {
-            const link = document.createElement("a");
-            link.href = "./";
-            link.className = "brand-logo";
-            link.setAttribute("aria-label", "EmreX.pro Ana Sayfa");
+            const wrapper = document.createElement("div");
+            wrapper.className = "brand-logo";
+
+            const iconLink = document.createElement("a");
+            iconLink.href = "./";
+            iconLink.className = "brand-icon-link";
+            iconLink.setAttribute("aria-label", "EmreX.pro Ana Sayfa");
 
             const icon = document.createElement("img");
             icon.src = "assets/ikon.webp";
             icon.alt = "EmreX.pro";
             icon.className = "brand-icon";
             icon.setAttribute("draggable", "false");
+            iconLink.appendChild(icon);
 
             const wordmark = document.createElement("span");
             wordmark.className = "brand-wordmark";
@@ -58,9 +62,9 @@
             wordmark.appendChild(xSpan);
             wordmark.appendChild(proSpan);
 
-            link.appendChild(icon);
-            link.appendChild(wordmark);
-            document.body.prepend(link);
+            wrapper.appendChild(iconLink);
+            wrapper.appendChild(wordmark);
+            document.body.prepend(wrapper);
         }
 
         // 2. Sağ Üst Sabit AYARLAR Bağlantısı (SPA Uyumlu, i18n Hazır)
