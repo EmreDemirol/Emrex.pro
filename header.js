@@ -29,8 +29,15 @@
     }
 
     function mountSharedChrome() {
-        // 1. Sol Üst Sabit Marka Bileşeni ([İkon Link] + EmreX.pro Metni)
-        if (!document.querySelector(".brand-logo")) {
+        let headerBar = document.querySelector(".site-header");
+        if (!headerBar) {
+            headerBar = document.createElement("header");
+            headerBar.className = "site-header";
+            document.body.prepend(headerBar);
+        }
+
+        // 1. Sol Üst Marka Bileşeni ([İkon Link] + EmreX.pro Metni)
+        if (!headerBar.querySelector(".brand-logo")) {
             const wrapper = document.createElement("div");
             wrapper.className = "brand-logo";
 
@@ -67,11 +74,11 @@
 
             wrapper.appendChild(iconLink);
             wrapper.appendChild(wordmark);
-            document.body.prepend(wrapper);
+            headerBar.appendChild(wrapper);
         }
 
-        // 2. Sağ Üst Sabit AYARLAR Bağlantısı (SPA Uyumlu, i18n Hazır)
-        if (!document.querySelector(".header-settings-btn")) {
+        // 2. Sağ Üst AYARLAR Bağlantısı (SPA Uyumlu, i18n Hazır)
+        if (!headerBar.querySelector(".header-settings-btn")) {
             const settingsLink = document.createElement("a");
             settingsLink.href = "ayarlar.html";
             settingsLink.className = "header-settings-btn";
@@ -84,7 +91,7 @@
                 '</svg>' +
                 '<span data-i18n="nav.settings">AYARLAR</span>';
 
-            document.body.appendChild(settingsLink);
+            headerBar.appendChild(settingsLink);
         }
     }
 

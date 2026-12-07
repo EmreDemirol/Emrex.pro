@@ -19,18 +19,33 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+body {
+    position: relative;
+}
+
 /* =====================================================================
-   ORTAK SABİT ÜST BİLGİ: SOL ÜST [İkon] EmreX.pro & SAĞ ÜST AYARLAR
+   ORTAK ÜST BİLGİ: SOL ÜST [İkon] EmreX.pro & SAĞ ÜST AYARLAR
    ===================================================================== */
-.brand-logo {
-    position: fixed;
-    top: 24px;
-    left: 24px;
+.site-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
     z-index: 1000;
+    padding: 24px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.brand-logo {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     cursor: default;
+    pointer-events: auto;
     user-select: none;
     -webkit-user-select: none;
     -webkit-user-drag: none;
@@ -98,17 +113,15 @@ body {
     transform: translateY(4px);
 }
 
-/* Sağ Üst Sabit AYARLAR Bağlantısı */
+/* Sağ Üst AYARLAR Bağlantısı */
 .header-settings-btn {
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    z-index: 1000;
     min-height: 42px;
     padding: 8px 16px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    pointer-events: auto;
+    flex-shrink: 0;
     font-family: 'Aldrich', sans-serif;
     font-size: 13px;
     letter-spacing: 0.14em;
@@ -149,16 +162,16 @@ body {
 }
 
 @media (max-width: 540px) {
+    .site-header {
+        padding: 16px 14px 0;
+    }
+
     .brand-logo {
-        top: 16px;
-        left: 14px;
         transform: scale(0.78);
         transform-origin: left center;
     }
 
     .header-settings-btn {
-        top: 16px;
-        right: 14px;
         min-height: 40px;
         padding: 7px 12px;
         font-size: 11px;
