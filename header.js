@@ -345,11 +345,20 @@
         navigateTo(targetUrl.href, { pushState: true });
     }
 
+    function registerServiceWorker() {
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/sw.js").catch(function (err) {
+                console.error("Service Worker registration failed:", err);
+            });
+        }
+    }
+
     function bootstrap() {
         // İlk yüklenen sayfanın temiz HTML şablonunu mount öncesi önbelleğe al
         pageCache.set(normalizePathname(window.location.pathname), document.documentElement.outerHTML);
         mountSharedChrome();
         mountActiveView();
+        registerServiceWorker();
 
         document.addEventListener("click", handleLinkClick);
         window.addEventListener("pageshow", resetPalaceLighting);
