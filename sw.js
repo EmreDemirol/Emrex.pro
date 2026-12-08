@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emrex-pro-v1';
+const CACHE_NAME = 'emrex-pro-v2';
 
 const CORE_ASSETS = [
     '/',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
     '/header.js',
     '/manifest.webmanifest',
     '/favicon.ico',
+    '/favicon.jpg',
     '/favicon.png',
     '/favicon.svg',
     '/icon-512.png',
