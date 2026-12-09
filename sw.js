@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emrex-pro-v3';
+const CACHE_NAME = 'emrex-pro-v4';
 
 const CORE_ASSETS = [
     '/',
@@ -12,11 +12,11 @@ const CORE_ASSETS = [
     '/sound-mode.js',
     '/header.js',
     '/manifest.webmanifest',
-    '/favicon.ico',
-    '/favicon.jpg',
-    '/favicon.png',
-    '/favicon.svg',
-    '/icon-512.png',
+    '/favicon.ico?v=emre1',
+    '/favicon.jpg?v=emre1',
+    '/favicon.png?v=emre1',
+    '/favicon.svg?v=emre1',
+    '/icon-512.png?v=emre1',
     '/assets/ana-sayfa.webp',
     '/assets/emre-ikon.webp',
     '/assets/ikon.webp',
