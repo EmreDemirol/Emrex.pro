@@ -55,22 +55,30 @@
 
             const wordmark = document.createElement("span");
             wordmark.className = "brand-wordmark";
+            wordmark.setAttribute("role", "img");
+            wordmark.setAttribute("aria-label", "EmreX.pro");
 
-            const emreSpan = document.createElement("span");
-            emreSpan.className = "silver-text";
-            emreSpan.textContent = "Emre";
+            const glyphs = [
+                { src: "assets/e.png", className: "brand-glyph brand-glyph--major brand-glyph--e-first" },
+                { src: "assets/m.png", className: "brand-glyph brand-glyph--mid brand-glyph--m" },
+                { src: "assets/r.png", className: "brand-glyph brand-glyph--mid brand-glyph--r" },
+                { src: "assets/e.png", className: "brand-glyph brand-glyph--mid brand-glyph--e-second" },
+                { src: "assets/x.png", className: "brand-glyph brand-glyph--major brand-glyph--x" },
+                { src: "assets/nokta.png", className: "brand-glyph brand-glyph--dot" },
+                { src: "assets/p.png", className: "brand-glyph brand-glyph--pro brand-glyph--p" },
+                { src: "assets/r.png", className: "brand-glyph brand-glyph--pro brand-glyph--r-pro" },
+                { src: "assets/o.png", className: "brand-glyph brand-glyph--pro brand-glyph--o" }
+            ];
 
-            const xSpan = document.createElement("span");
-            xSpan.className = "gold-x";
-            xSpan.textContent = "X";
-
-            const proSpan = document.createElement("span");
-            proSpan.className = "silver-text";
-            proSpan.textContent = ".pro";
-
-            wordmark.appendChild(emreSpan);
-            wordmark.appendChild(xSpan);
-            wordmark.appendChild(proSpan);
+            glyphs.forEach(function (item) {
+                const glyphImg = document.createElement("img");
+                glyphImg.src = item.src;
+                glyphImg.alt = "";
+                glyphImg.className = item.className;
+                glyphImg.setAttribute("draggable", "false");
+                glyphImg.decoding = "async";
+                wordmark.appendChild(glyphImg);
+            });
 
             wrapper.appendChild(iconLink);
             wrapper.appendChild(wordmark);

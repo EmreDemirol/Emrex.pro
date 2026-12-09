@@ -43,6 +43,8 @@ body {
 .brand-logo {
     display: inline-flex;
     align-items: center;
+    flex-wrap: nowrap;
+    min-width: 0;
     gap: 10px;
     cursor: default;
     pointer-events: auto;
@@ -83,34 +85,83 @@ body {
 
 .brand-wordmark {
     display: inline-flex;
-    align-items: baseline;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    line-height: 1;
     cursor: default;
+    flex-shrink: 0;
 }
 
-/* Parlak Gümüş (Aldrich Fontu) — KESİNLİKLE KORUNAN DEĞERLER */
-.silver-text {
-    font-family: 'Aldrich', sans-serif;
-    font-size: 28px;
-    letter-spacing: 0.5px;
-    background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 35%, #94A3B8 52%, #F8FAFC 75%, #CBD5E1 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.22));
+.brand-glyph {
+    display: block;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 0 6px rgba(244, 214, 117, 0.22));
 }
 
-/* Parlak Altın ve Hafif Büyük X Harfi (Cherish / Cherishy Fontu) — KESİNLİKLE KORUNAN DEĞERLER */
-.gold-x {
-    font-family: 'Cherish', 'Cherishy', cursive;
-    font-size: 46px;
-    line-height: 0.8;
-    margin: 0 3px;
-    padding: 0 4px;
-    background: linear-gradient(180deg, #FFFBEB 0%, #FDE047 28%, #D97706 52%, #FFD700 75%, #FEF08A 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.45));
-    display: inline-block;
-    transform: translateY(4px);
+/* Boyut Hiyerarşisi: İlk E ve X büyük, M-R-E orta, .PRO küçük */
+.brand-glyph--e-first {
+    height: 44px;
+    margin-right: -3px;
+    transform: translateY(3px);
+}
+
+.brand-glyph--mid {
+    height: 31px;
+    margin-right: -2px;
+}
+
+.brand-glyph--m {
+    transform: translateY(2px);
+}
+
+.brand-glyph--r {
+    transform: translateY(1px);
+}
+
+.brand-glyph--e-second {
+    margin-right: -5px;
+    transform: translateY(2px);
+}
+
+.brand-glyph--x {
+    height: 50px;
+    margin-left: -4px;
+    margin-right: -9px;
+    transform: translateY(5px);
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.36));
+}
+
+.brand-glyph--dot {
+    height: 13px;
+    margin-left: 1px;
+    margin-right: -1px;
+    transform: translateY(-1px);
+}
+
+.brand-glyph--pro {
+    height: 21px;
+    margin-right: -2px;
+}
+
+.brand-glyph--p {
+    transform: translateY(1px);
+}
+
+.brand-glyph--r-pro {
+    transform: translateY(0);
+}
+
+.brand-glyph--o {
+    margin-right: 0;
+    transform: translateY(1px);
 }
 
 /* Sağ Üst AYARLAR Bağlantısı */
@@ -164,10 +215,12 @@ body {
 @media (max-width: 540px) {
     .site-header {
         padding: 16px 14px 0;
+        gap: 8px;
     }
 
     .brand-logo {
-        transform: scale(0.78);
+        gap: 7px;
+        transform: scale(0.76);
         transform-origin: left center;
     }
 
@@ -176,6 +229,13 @@ body {
         padding: 7px 12px;
         font-size: 11px;
         letter-spacing: 0.1em;
+    }
+}
+
+@media (max-width: 400px) {
+    .brand-logo {
+        transform: scale(0.64);
+        transform-origin: left center;
     }
 }
 
