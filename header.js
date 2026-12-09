@@ -47,9 +47,13 @@
             iconLink.setAttribute("aria-label", "EmreX.pro Ana Sayfa");
 
             const icon = document.createElement("img");
-            icon.src = "assets/ikon.webp";
+            icon.src = "assets/emre-ikon.webp";
             icon.alt = "EmreX.pro";
             icon.className = "brand-icon";
+            icon.width = 133;
+            icon.height = 192;
+            icon.decoding = "async";
+            icon.setAttribute("fetchpriority", "high");
             icon.setAttribute("draggable", "false");
             iconLink.appendChild(icon);
 

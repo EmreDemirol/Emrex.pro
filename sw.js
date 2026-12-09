@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emrex-pro-v2';
+const CACHE_NAME = 'emrex-pro-v3';
 
 const CORE_ASSETS = [
     '/',
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
     '/favicon.svg',
     '/icon-512.png',
     '/assets/ana-sayfa.webp',
+    '/assets/emre-ikon.webp',
     '/assets/ikon.webp',
     '/assets/ses-modu.webp'
 ];

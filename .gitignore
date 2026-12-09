@@ -6,3 +6,6 @@ serve.ps1
 .env
 .env.*
 !.env.example
+
+# Raw unoptimized source assets
+assets/emre.png
