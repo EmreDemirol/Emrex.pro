@@ -135,15 +135,15 @@ body {
 .brand-glyph--x {
     height: 48px;
     margin-left: 1px;
-    margin-right: 2px;
+    margin-right: 0;
     transform: translateY(0);
     filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.36));
 }
 
 .brand-glyph--dot {
     height: 13px;
-    margin-left: 1px;
-    margin-right: 3px;
+    margin-left: -6px;
+    margin-right: 2px;
     transform: translateY(0);
 }
 
