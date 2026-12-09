@@ -85,7 +85,7 @@ body {
 
 .brand-wordmark {
     display: inline-flex;
-    align-items: flex-end;
+    align-items: center;
     flex-wrap: nowrap;
     white-space: nowrap;
     line-height: 1;
@@ -106,49 +106,50 @@ body {
     filter: drop-shadow(0 0 6px rgba(244, 214, 117, 0.22));
 }
 
-/* Boyut Hiyerarşisi: İlk E ve X büyük, M-R-E orta, .PRO küçük */
+/* Boyut Hiyerarşisi ve Dikey Orta Eksen Hizalaması:
+   İlk E ve X büyük, M-R-E orta, .PRO küçük — tamamı tek yatay orta eksende */
 .brand-glyph--e-first {
     height: 44px;
-    margin-right: -3px;
-    transform: translateY(3px);
+    margin-right: -1px;
+    transform: translateY(2px);
 }
 
 .brand-glyph--mid {
-    height: 31px;
-    margin-right: -2px;
+    height: 30px;
+    margin-right: -1px;
 }
 
 .brand-glyph--m {
-    transform: translateY(2px);
-}
-
-.brand-glyph--r {
     transform: translateY(1px);
 }
 
+.brand-glyph--r {
+    transform: translateY(0);
+}
+
 .brand-glyph--e-second {
-    margin-right: -5px;
-    transform: translateY(2px);
+    margin-right: 1px;
+    transform: translateY(1px);
 }
 
 .brand-glyph--x {
-    height: 50px;
-    margin-left: -4px;
-    margin-right: -9px;
-    transform: translateY(5px);
+    height: 48px;
+    margin-left: 1px;
+    margin-right: 2px;
+    transform: translateY(0);
     filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.36));
 }
 
 .brand-glyph--dot {
     height: 13px;
     margin-left: 1px;
-    margin-right: -1px;
-    transform: translateY(-1px);
+    margin-right: 3px;
+    transform: translateY(0);
 }
 
 .brand-glyph--pro {
-    height: 21px;
-    margin-right: -2px;
+    height: 20px;
+    margin-right: -1px;
 }
 
 .brand-glyph--p {
