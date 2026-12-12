@@ -39,10 +39,36 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Aldrich&family=Cherish&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="shared.css">
+    <link rel="preload" as="image" href="assets/emre-ikon.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/e.png" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/m.png" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/r.png" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/x.png" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/nokta.png" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/p.png" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/o.png" fetchpriority="high">
     <script src="sound-mode.js" defer></script>
     <script src="header.js" defer></script>
 </head>
 <body>
+    <header class="site-header">
+        <div class="brand-logo">
+            <a href="./" class="brand-icon-link" aria-label="EmreX.pro Ana Sayfa">
+                <img src="assets/emre-ikon.webp" alt="EmreX.pro" class="brand-icon" width="133" height="192" decoding="sync" fetchpriority="high" draggable="false">
+            </a>
+            <span class="brand-wordmark" role="img" aria-label="EmreX.pro">
+                <img src="assets/e.png" alt="" class="brand-glyph brand-glyph--major brand-glyph--e-first" draggable="false" decoding="sync" fetchpriority="high">
+                <img src="assets/m.png" alt="" class="brand-glyph brand-glyph--mid brand-glyph--m" draggable="false" decoding="sync" fetchpriority="high">
+                <img src="assets/r.png" alt="" class="brand-glyph brand-glyph--mid brand-glyph--r" draggable="false" decoding="sync" fetchpriority="high">
+                <img src="assets/e.png" alt="" class="brand-glyph brand-glyph--mid brand-glyph--e-second" draggable="false" decoding="sync" fetchpriority="high">
+                <img src="assets/x.png" alt="" class="brand-glyph brand-glyph--major brand-glyph--x" draggable="false" decoding="sync" fetchpriority="high">
+                <img src="assets/nokta.png" alt="" class="brand-glyph brand-glyph--dot" draggable="false" decoding="sync" fetchpriority="high">
+                <img src="assets/p.png" alt="" class="brand-glyph brand-glyph--pro brand-glyph--p" draggable="false" decoding="sync" fetchpriority="high">
+                <img src="assets/r.png" alt="" class="brand-glyph brand-glyph--pro brand-glyph--r-pro" draggable="false" decoding="sync" fetchpriority="high">
+                <img src="assets/o.png" alt="" class="brand-glyph brand-glyph--pro brand-glyph--o" draggable="false" decoding="sync" fetchpriority="high">
+            </span>
+        </div>
+    </header>
     <main id="app-main" class="subpage-stage"></main>
 </body>
 </html>
